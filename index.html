@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>PIXEL QUEST: SKYBOUND — Retro 2D Platformer UI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="crt-enabled">
+  <div class="arcade-shell" id="arcadeShell">
+    <!-- Decorative Arcade Frame Header (visible on larger viewports) -->
+    <header class="cabinet-marquee" aria-hidden="true">
+      <div class="marquee-led-row">
+        <span class="led led-amber"></span>
+        <span class="led led-cyan"></span>
+        <span class="led led-pink"></span>
+      </div>
+      <div class="marquee-title">PIXEL QUEST // SKYBOUND EDITION</div>
+      <div class="marquee-badge">FREE PLAY • 16-BIT UI</div>
+    </header>
+
+    <!-- Main Viewport Container -->
+    <main class="viewport-frame" id="viewportFrame">
+      <!-- Game Canvas -->
+      <canvas id="gameCanvas" width="480" height="270" aria-label="Retro 2D Platformer Game Screen"></canvas>
+
+      <!-- Optional CRT Scanline & Vignette Overlay -->
+      <div class="crt-overlay" aria-hidden="true"></div>
+
+      <!-- In-Game HUD Overlay -->
+      <section class="hud is-hidden" id="gameHud" aria-label="Game Heads-Up Display">
+        <!-- Top Left: Hearts, Avatar & Dash Meter -->
+        <div class="hud-cluster hud-left">
+          <div class="player-badge" aria-hidden="true">
+            <svg viewBox="0 0 16 16" class="pixel-svg">
+              <rect x="4" y="2" width="8" height="2" fill="#ff4d6d"/>
+              <rect x="3" y="4" width="10" height="3" fill="#ff4d6d"/>
+              <rect x="4" y="7" width="8" height="5" fill="#ffd1a9"/>
+              <rect x="5" y="8" width="2" height="2" fill="#1a1c2c"/>
+              <rect x="9" y="8" width="2" height="2" fill="#1a1c2c"/>
+              <rect x="4" y="12" width="8" height="3" fill="#3b82f6"/>
+            </svg>
+          </div>
+          <div class="vital-stack">
+            <div class="hearts-row" id="heartsContainer" aria-label="Health"></div>
+            <div class="dash-bar-wrap" title="Dash Charge">
+              <span class="dash-label">DASH</span>
+              <div class="dash-track">
+                <div class="dash-fill" id="dashFill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Center: Stage Info & Timer -->
+        <div class="hud-cluster hud-center">
+          <div class="stage-pill">
+            <span class="stage-world" id="hudStageLabel">1-1 EMERALD VALE</span>
+            <span class="stage-timer" id="hudTimer">00:00</span>
+          </div>
+          <div class="combo-pill is-hidden" id="comboPill">x2 COMBO!</div>
+        </div>
+
+        <!-- Top Right: Coins, Score & Quick Controls -->
+        <div class="hud-cluster hud-right">
+          <div class="stat-box">
+            <span class="coin-icon" aria-hidden="true"></span>
+            <span id="hudCoins">00/00</span>
+          </div>
+          <div class="stat-box score-box">
+            <span class="stat-label">SCORE</span>
+            <span id="hudScore">000000</span>
+          </div>
+          <div class="hud-actions">
+            <button type="button" class="pixel-icon-btn" id="btnMuteHud" aria-label="Toggle Sound" title="Mute / Unmute (M)">
+              <svg viewBox="0 0 16 16" class="pixel-svg" id="iconAudioHud">
+                <path d="M2 6h3l4-3v10L5 10H2V6zm9 0h1v4h-1V6zm2-2h1v8h-1V4z" fill="currentColor"/>
+              </svg>
+            </button>
+            <button type="button" class="pixel-icon-btn" id="btnPauseHud" aria-label="Pause Game" title="Pause (P / Esc)">
+              <svg viewBox="0 0 16 16" class="pixel-svg">
+                <rect x="4" y="3" width="3" height="10" fill="currentColor"/>
+                <rect x="9" y="3" width="3" height="10" fill="currentColor"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Floating Toast Notification (Checkpoint, Stage Banner) -->
+      <div class="stage-toast is-hidden" id="stageToast" role="status" aria-live="polite">
+        <span class="toast-kicker" id="toastKicker">WORLD 1-1</span>
+        <strong class="toast-title" id="toastTitle">EMERALD VALE</strong>
+      </div>
+
+      <!-- SCREEN: TITLE / ATTRACT -->
+      <section class="ui-screen" id="screenTitle" aria-label="Title Screen">
+        <div class="title-panel">
+          <div class="title-kicker">RETRO 16-BIT PLATFORMER</div>
+          <h1 class="game-logo">
+            <span class="logo-top">PIXEL QUEST</span>
+            <span class="logo-sub">SKYBOUND</span>
+          </h1>
+
+          <div class="high-score-ribbon">
+            <span>HI-SCORE: <strong id="titleHighScore">000000</strong></span>
+            <span class="divider">•</span>
+            <span>BEST STARS: <strong id="titleStars">0/9</strong></span>
+          </div>
+
+          <!-- Stage Select Pills -->
+          <div class="stage-selector" role="group" aria-label="Select Stage">
+            <button type="button" class="stage-chip is-selected" data-stage="0">
+              <span class="chip-num">1-1</span>
+              <span class="chip-name">EMERALD VALE</span>
+            </button>
+            <button type="button" class="stage-chip" data-stage="1">
+              <span class="chip-num">1-2</span>
+              <span class="chip-name">SUNSET RUINS</span>
+            </button>
+            <button type="button" class="stage-chip" data-stage="2">
+              <span class="chip-num">1-3</span>
+              <span class="chip-name">STARLIGHT SPIRE</span>
+            </button>
+          </div>
+
+          <div class="menu-actions">
+            <button type="button" class="pixel-btn pixel-btn-primary pulse-btn" id="btnStartGame">
+              ▶ PRESS START
+            </button>
+            <div class="secondary-row">
+              <button type="button" class="pixel-btn" id="btnOpenControls">CONTROLS</button>
+              <button type="button" class="pixel-btn" id="btnOpenSettings">OPTIONS</button>
+            </div>
+          </div>
+
+          <p class="press-hint">ARROW KEYS / WASD + SPACE • TOUCH SUPPORTED</p>
+        </div>
+      </section>
+
+      <!-- SCREEN: PAUSE -->
+      <section class="ui-screen ui-modal is-hidden" id="screenPause" aria-label="Pause Menu">
+        <div class="retro-dialog">
+          <h2 class="dialog-title">GAME PAUSED</h2>
+          <p class="dialog-subtitle" id="pauseStageName">WORLD 1-1 • EMERALD VALE</p>
+          <div class="dialog-menu">
+            <button type="button" class="pixel-btn pixel-btn-primary" id="btnResume">RESUME</button>
+            <button type="button" class="pixel-btn" id="btnRestartStage">RESTART STAGE</button>
+            <button type="button" class="pixel-btn" id="btnPauseOptions">OPTIONS</button>
+            <button type="button" class="pixel-btn pixel-btn-danger" id="btnQuitTitle">TITLE SCREEN</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN: OPTIONS / SETTINGS -->
+      <section class="ui-screen ui-modal is-hidden" id="screenSettings" aria-label="Game Options">
+        <div class="retro-dialog">
+          <h2 class="dialog-title">OPTIONS</h2>
+          <div class="settings-list">
+            <div class="setting-row">
+              <span class="setting-label">SOUND FX</span>
+              <button type="button" class="pixel-toggle is-on" id="toggleSfx" aria-pressed="true">ON</button>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">CHIPTUNE BGM</span>
+              <button type="button" class="pixel-toggle is-on" id="toggleBgm" aria-pressed="true">ON</button>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">CRT SCANLINES</span>
+              <button type="button" class="pixel-toggle is-on" id="toggleCrt" aria-pressed="true">ON</button>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">TOUCH PAD</span>
+              <button type="button" class="pixel-toggle" id="toggleTouch" data-mode="auto">AUTO</button>
+            </div>
+          </div>
+          <div class="dialog-menu">
+            <button type="button" class="pixel-btn pixel-btn-primary" id="btnCloseSettings">BACK</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN: CONTROLS GUIDE -->
+      <section class="ui-screen ui-modal is-hidden" id="screenControls" aria-label="Controls Guide">
+        <div class="retro-dialog dialog-wide">
+          <h2 class="dialog-title">HOW TO PLAY</h2>
+          <div class="controls-grid">
+            <div class="control-item">
+              <span class="key-cap">← → / A D</span>
+              <span class="key-desc">Move Left &amp; Right</span>
+            </div>
+            <div class="control-item">
+              <span class="key-cap">SPACE / W / ↑</span>
+              <span class="key-desc">Jump (Double Jump!)</span>
+            </div>
+            <div class="control-item">
+              <span class="key-cap">SHIFT / X</span>
+              <span class="key-desc">Air Dash Burst</span>
+            </div>
+            <div class="control-item">
+              <span class="key-cap">P / ESC</span>
+              <span class="key-desc">Pause &amp; Menu</span>
+            </div>
+          </div>
+          <p class="controls-tip">
+            Stomp slimes from above, grab coins for combos, hit checkpoints, and reach the Sky Flag!
+          </p>
+          <div class="dialog-menu">
+            <button type="button" class="pixel-btn pixel-btn-primary" id="btnCloseControls">GOT IT!</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN: STAGE CLEAR -->
+      <section class="ui-screen ui-modal is-hidden" id="screenClear" aria-label="Stage Clear">
+        <div class="retro-dialog">
+          <div class="clear-banner">STAGE CLEAR!</div>
+          <div class="stars-row" id="clearStars" aria-label="Star Rating">
+            <span class="star-slot">★</span>
+            <span class="star-slot">★</span>
+            <span class="star-slot">★</span>
+          </div>
+          <div class="tally-box">
+            <div class="tally-row"><span>COINS COLLECTED</span><strong id="clearCoins">0/0</strong></div>
+            <div class="tally-row"><span>TIME</span><strong id="clearTime">00:00</strong></div>
+            <div class="tally-row"><span>TIME BONUS</span><strong id="clearTimeBonus">+0</strong></div>
+            <div class="tally-row tally-total"><span>TOTAL SCORE</span><strong id="clearTotalScore">000000</strong></div>
+          </div>
+          <div class="dialog-menu">
+            <button type="button" class="pixel-btn pixel-btn-primary" id="btnNextStage">NEXT STAGE ▶</button>
+            <button type="button" class="pixel-btn" id="btnReplayStage">REPLAY</button>
+            <button type="button" class="pixel-btn" id="btnClearTitle">TITLE</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN: GAME OVER -->
+      <section class="ui-screen ui-modal is-hidden" id="screenGameOver" aria-label="Game Over">
+        <div class="retro-dialog dialog-gameover">
+          <h2 class="dialog-title danger-text">GAME OVER</h2>
+          <p class="dialog-subtitle">THE SKY CLAIMED ANOTHER HERO</p>
+          <div class="tally-box">
+            <div class="tally-row"><span>FINAL SCORE</span><strong id="gameOverScore">000000</strong></div>
+            <div class="tally-row"><span>BEST SCORE</span><strong id="gameOverBest">000000</strong></div>
+          </div>
+          <div class="dialog-menu">
+            <button type="button" class="pixel-btn pixel-btn-primary" id="btnRetryGameOver">TRY AGAIN</button>
+            <button type="button" class="pixel-btn" id="btnGameOverTitle">TITLE SCREEN</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Responsive Virtual Touch Controller (Auto-shown on touch/small viewports or when toggled ON) -->
+    <footer class="touch-deck" id="touchDeck" aria-label="Touch Controls">
+      <div class="dpad-cluster">
+        <button type="button" class="arcade-pad pad-left" data-action="left" aria-label="Move Left">◀</button>
+        <button type="button" class="arcade-pad pad-right" data-action="right" aria-label="Move Right">▶</button>
+      </div>
+      <div class="deck-status-strip">
+        <span class="deck-label">PIXEL PAD</span>
+      </div>
+      <div class="action-cluster">
+        <button type="button" class="arcade-btn btn-dash" data-action="dash" aria-label="Dash">DASH</button>
+        <button type="button" class="arcade-btn btn-jump" data-action="jump" aria-label="Jump">JUMP</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
